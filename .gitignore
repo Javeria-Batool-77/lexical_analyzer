@@ -1,0 +1,8 @@
+# Build artifacts
+lexical_analyzer
+*.o
+*.out
+output.txt
+
+# OS
+.DS_Store
