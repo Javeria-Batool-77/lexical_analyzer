@@ -1,0 +1,106 @@
+#include "Lexer.h"
+
+#include <cctype>
+#include <unordered_set>
+
+namespace {
+const std::unordered_set<std::string> kKeywords = {
+    "if", "else", "while", "do", "break", "continue", "int", "double",
+    "float", "return", "char", "case", "long", "short", "typedef",
+    "switch", "unsigned", "void", "static", "struct", "sizeof",
+    "volatile", "enum", "const", "union", "extern", "bool"
+};
+}
+
+std::string tokenTypeName(TokenType type) {
+    switch (type) {
+        case TokenType::Keyword:    return "KEYWORD";
+        case TokenType::Identifier: return "IDENTIFIER";
+        case TokenType::Number:     return "NUMBER";
+        case TokenType::Operator:   return "OPERATOR";
+        case TokenType::Punctuator: return "PUNCTUATOR";
+        default:                    return "INVALID";
+    }
+}
+
+Lexer::Lexer(std::string source) : source_(std::move(source)) {}
+
+char Lexer::peek(size_t offset) const {
+    size_t index = pos_ + offset;
+    return index < source_.size() ? source_[index] : '\0';
+}
+
+char Lexer::advance() {
+    return source_[pos_++];
+}
+
+bool Lexer::isAtEnd() const {
+    return pos_ >= source_.size();
+}
+
+void Lexer::skipWhitespace() {
+    while (!isAtEnd() && std::isspace(static_cast<unsigned char>(peek()))) {
+        advance();
+    }
+}
+
+Token Lexer::readIdentifierOrKeyword() {
+    std::string lexeme;
+    while (!isAtEnd() && (std::isalnum(static_cast<unsigned char>(peek())) || peek() == '_')) {
+        lexeme += advance();
+    }
+    TokenType type = kKeywords.count(lexeme) ? TokenType::Keyword : TokenType::Identifier;
+    return Token{type, lexeme};
+}
+
+Token Lexer::readNumber() {
+    std::string lexeme;
+    bool sawDot = false;
+    bool valid = true;
+    while (!isAtEnd() && (std::isdigit(static_cast<unsigned char>(peek())) || peek() == '.')) {
+        if (peek() == '.') {
+            if (sawDot) {
+                valid = false;
+            }
+            sawDot = true;
+        }
+        lexeme += advance();
+    }
+    return Token{valid ? TokenType::Number : TokenType::Invalid, lexeme};
+}
+
+Token Lexer::readOperatorOrPunctuator() {
+    char c = advance();
+    std::string lexeme(1, c);
+
+    switch (c) {
+        case '(': case ')': case '{': case '}':
+        case '[': case ']': case ';': case ',':
+            return Token{TokenType::Punctuator, lexeme};
+        case '+': case '-': case '*': case '/': case '%':
+        case '=': case '<': case '>': case '!':
+        case '&': case '|': case '^': case '~':
+            return Token{TokenType::Operator, lexeme};
+        default:
+            return Token{TokenType::Invalid, lexeme};
+    }
+}
+
+std::vector<Token> Lexer::tokenize() {
+    std::vector<Token> tokens;
+    while (true) {
+        skipWhitespace();
+        if (isAtEnd()) {
+            break;
+        }
+        char c = peek();
+        if (std::isalpha(static_cast<unsigned char>(c)) || c == '_') {
+            tokens.push_back(readIdentifierOrKeyword());
+        } else if (std::isdigit(static_cast<unsigned char>(c))) {
+            tokens.push_back(readNumber());
+        } else {
+            tokens.push_back(readOperatorOrPunctuator());
+        }
+    }
+    return tokens;
+}
