@@ -73,13 +73,37 @@ Token Lexer::readOperatorOrPunctuator() {
     char c = advance();
     std::string lexeme(1, c);
 
+    auto matchSecond = [&](char expected) {
+        if (!isAtEnd() && peek() == expected) {
+            lexeme += advance();
+            return true;
+        }
+        return false;
+    };
+
     switch (c) {
         case '(': case ')': case '{': case '}':
         case '[': case ']': case ';': case ',':
             return Token{TokenType::Punctuator, lexeme};
-        case '+': case '-': case '*': case '/': case '%':
-        case '=': case '<': case '>': case '!':
-        case '&': case '|': case '^': case '~':
+        case '=': matchSecond('='); return Token{TokenType::Operator, lexeme};
+        case '!': matchSecond('='); return Token{TokenType::Operator, lexeme};
+        case '<': matchSecond('='); return Token{TokenType::Operator, lexeme};
+        case '>': matchSecond('='); return Token{TokenType::Operator, lexeme};
+        case '&': matchSecond('&'); return Token{TokenType::Operator, lexeme};
+        case '|': matchSecond('|'); return Token{TokenType::Operator, lexeme};
+        case '+':
+            if (!matchSecond('+')) {
+                matchSecond('=');
+            }
+            return Token{TokenType::Operator, lexeme};
+        case '-':
+            if (!matchSecond('-') && !matchSecond('=')) {
+                matchSecond('>');
+            }
+            return Token{TokenType::Operator, lexeme};
+        case '*': matchSecond('='); return Token{TokenType::Operator, lexeme};
+        case '/': matchSecond('='); return Token{TokenType::Operator, lexeme};
+        case '%': case '^': case '~':
             return Token{TokenType::Operator, lexeme};
         default:
             return Token{TokenType::Invalid, lexeme};
