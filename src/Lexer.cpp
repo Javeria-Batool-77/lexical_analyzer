@@ -39,8 +39,27 @@ bool Lexer::isAtEnd() const {
 }
 
 void Lexer::skipWhitespace() {
-    while (!isAtEnd() && std::isspace(static_cast<unsigned char>(peek()))) {
-        advance();
+    while (!isAtEnd()) {
+        char c = peek();
+        if (std::isspace(static_cast<unsigned char>(c))) {
+            advance();
+        } else if (c == '/' && peek(1) == '/') {
+            while (!isAtEnd() && peek() != '\n') {
+                advance();
+            }
+        } else if (c == '/' && peek(1) == '*') {
+            advance();
+            advance();
+            while (!isAtEnd() && !(peek() == '*' && peek(1) == '/')) {
+                advance();
+            }
+            if (!isAtEnd()) {
+                advance();
+                advance();
+            }
+        } else {
+            break;
+        }
     }
 }
 
