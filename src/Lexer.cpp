@@ -14,12 +14,14 @@ const std::unordered_set<std::string> kKeywords = {
 
 std::string tokenTypeName(TokenType type) {
     switch (type) {
-        case TokenType::Keyword:    return "KEYWORD";
-        case TokenType::Identifier: return "IDENTIFIER";
-        case TokenType::Number:     return "NUMBER";
-        case TokenType::Operator:   return "OPERATOR";
-        case TokenType::Punctuator: return "PUNCTUATOR";
-        default:                    return "INVALID";
+        case TokenType::Keyword:       return "KEYWORD";
+        case TokenType::Identifier:    return "IDENTIFIER";
+        case TokenType::Number:        return "NUMBER";
+        case TokenType::StringLiteral: return "STRING LITERAL";
+        case TokenType::CharLiteral:   return "CHAR LITERAL";
+        case TokenType::Operator:      return "OPERATOR";
+        case TokenType::Punctuator:    return "PUNCTUATOR";
+        default:                       return "INVALID";
     }
 }
 
@@ -88,6 +90,50 @@ Token Lexer::readNumber() {
     return Token{valid ? TokenType::Number : TokenType::Invalid, lexeme};
 }
 
+Token Lexer::readStringLiteral() {
+    std::string lexeme;
+    lexeme += advance();  // opening quote
+    bool closed = false;
+    while (!isAtEnd()) {
+        char c = advance();
+        lexeme += c;
+        if (c == '\\' && !isAtEnd()) {
+            lexeme += advance();
+            continue;
+        }
+        if (c == '"') {
+            closed = true;
+            break;
+        }
+        if (c == '\n') {
+            break;
+        }
+    }
+    return Token{closed ? TokenType::StringLiteral : TokenType::Invalid, lexeme};
+}
+
+Token Lexer::readCharLiteral() {
+    std::string lexeme;
+    lexeme += advance();  // opening quote
+    bool closed = false;
+    while (!isAtEnd()) {
+        char c = advance();
+        lexeme += c;
+        if (c == '\\' && !isAtEnd()) {
+            lexeme += advance();
+            continue;
+        }
+        if (c == '\'') {
+            closed = true;
+            break;
+        }
+        if (c == '\n') {
+            break;
+        }
+    }
+    return Token{closed ? TokenType::CharLiteral : TokenType::Invalid, lexeme};
+}
+
 Token Lexer::readOperatorOrPunctuator() {
     char c = advance();
     std::string lexeme(1, c);
@@ -141,6 +187,10 @@ std::vector<Token> Lexer::tokenize() {
             tokens.push_back(readIdentifierOrKeyword());
         } else if (std::isdigit(static_cast<unsigned char>(c))) {
             tokens.push_back(readNumber());
+        } else if (c == '"') {
+            tokens.push_back(readStringLiteral());
+        } else if (c == '\'') {
+            tokens.push_back(readCharLiteral());
         } else {
             tokens.push_back(readOperatorOrPunctuator());
         }

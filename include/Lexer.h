@@ -7,6 +7,8 @@ enum class TokenType {
     Keyword,
     Identifier,
     Number,
+    StringLiteral,
+    CharLiteral,
     Operator,
     Punctuator,
     Invalid
@@ -37,5 +39,7 @@ private:
 
     Token readIdentifierOrKeyword();
     Token readNumber();
+    Token readStringLiteral();
+    Token readCharLiteral();
     Token readOperatorOrPunctuator();
 };
