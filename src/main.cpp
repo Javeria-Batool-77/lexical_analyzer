@@ -28,7 +28,8 @@ int main(int argc, char* argv[]) {
     }
 
     for (const auto& tok : tokens) {
-        out << tok.lexeme << "\t\t" << tokenTypeName(tok.type) << "\n";
+        out << tok.lexeme << "\t\t" << tokenTypeName(tok.type)
+            << "\t\t" << tok.line << ":" << tok.column << "\n";
     }
 
     std::cout << "Tokenization complete. Output written to " << outputPath << std::endl;

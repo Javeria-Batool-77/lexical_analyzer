@@ -33,7 +33,14 @@ char Lexer::peek(size_t offset) const {
 }
 
 char Lexer::advance() {
-    return source_[pos_++];
+    char c = source_[pos_++];
+    if (c == '\n') {
+        line_++;
+        column_ = 1;
+    } else {
+        column_++;
+    }
+    return c;
 }
 
 bool Lexer::isAtEnd() const {
@@ -182,18 +189,24 @@ std::vector<Token> Lexer::tokenize() {
         if (isAtEnd()) {
             break;
         }
+        int startLine = line_;
+        int startColumn = column_;
         char c = peek();
+        Token tok;
         if (std::isalpha(static_cast<unsigned char>(c)) || c == '_') {
-            tokens.push_back(readIdentifierOrKeyword());
+            tok = readIdentifierOrKeyword();
         } else if (std::isdigit(static_cast<unsigned char>(c))) {
-            tokens.push_back(readNumber());
+            tok = readNumber();
         } else if (c == '"') {
-            tokens.push_back(readStringLiteral());
+            tok = readStringLiteral();
         } else if (c == '\'') {
-            tokens.push_back(readCharLiteral());
+            tok = readCharLiteral();
         } else {
-            tokens.push_back(readOperatorOrPunctuator());
+            tok = readOperatorOrPunctuator();
         }
+        tok.line = startLine;
+        tok.column = startColumn;
+        tokens.push_back(tok);
     }
     return tokens;
 }
