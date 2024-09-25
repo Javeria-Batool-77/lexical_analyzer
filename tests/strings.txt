@@ -1,0 +1,3 @@
+char initial = 'J';
+string greeting = "Hello, \"Javeria\"!";
+string broken = "this string never closes

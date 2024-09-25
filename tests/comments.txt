@@ -1,0 +1,7 @@
+// This program adds two integers
+int a = 5; // first operand
+int b = 10; // second operand
+
+/* compute and print
+   the sum of a and b */
+int sum = a + b;
