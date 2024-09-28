@@ -1,6 +1,7 @@
 #include "Lexer.h"
 
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 
@@ -27,9 +28,16 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    out << std::left << std::setw(24) << "LEXEME"
+        << std::setw(18) << "TOKEN" << "LINE:COL" << "\n";
+    out << std::string(50, '-') << "\n";
+
     for (const auto& tok : tokens) {
-        out << tok.lexeme << "\t\t" << tokenTypeName(tok.type)
-            << "\t\t" << tok.line << ":" << tok.column << "\n";
+        std::ostringstream position;
+        position << tok.line << ":" << tok.column;
+        out << std::left << std::setw(24) << tok.lexeme
+            << std::setw(18) << tokenTypeName(tok.type)
+            << position.str() << "\n";
     }
 
     std::cout << "Tokenization complete. Output written to " << outputPath << std::endl;
